@@ -1,0 +1,53 @@
+package com.poc.drools.rules;
+
+import com.poc.drools.Customer;
+import com.poc.drools.Order;
+
+// Rule 1: Gold customers always get a base loyalty discount
+rule "Gold customer loyalty discount"
+    when
+        $c : Customer(tier == Customer.Tier.GOLD)
+        $o : Order()
+    then
+        $o.addDiscount(10, "Gold customer loyalty discount");
+        System.out.println("[FIRED] Gold customer loyalty discount -> +10% for order " + $o.getId());
+end
+
+// Rule 2: Silver customers get a smaller loyalty discount
+rule "Silver customer loyalty discount"
+    when
+        $c : Customer(tier == Customer.Tier.SILVER)
+        $o : Order()
+    then
+        $o.addDiscount(5, "Silver customer loyalty discount");
+        System.out.println("[FIRED] Silver customer loyalty discount -> +5% for order " + $o.getId());
+end
+
+// Rule 3: Big spender bonus - typical "spend over Rs.1,500, get an extra 5% off" retail promo
+rule "Big spender bonus"
+    when
+        $o : Order(total >= 1500.00)
+    then
+        $o.addDiscount(5, "Big spender bonus");
+        System.out.println("[FIRED] Big spender bonus -> +5% for order " + $o.getId());
+end
+
+// Rule 4: Coupon code stacking discount
+rule "Coupon SAVE15"
+    when
+        $o : Order(couponCode == "SAVE15")
+    then
+        $o.addDiscount(15, "Coupon SAVE15");
+        System.out.println("[FIRED] Coupon SAVE15 -> +15% for order " + $o.getId());
+end
+
+// Rule 5: Any coupon code that isn't recognized gets flagged as invalid instead of silently ignored
+rule "Invalid coupon code"
+    when
+        $o : Order(couponCode != "NONE", couponCode != "", couponCode != "SAVE15")
+    then
+        $o.markInvalidCoupon();
+        System.out.println("[FIRED] Invalid coupon code '" + $o.getCouponCode() + "' for order " + $o.getId());
+end
+
+

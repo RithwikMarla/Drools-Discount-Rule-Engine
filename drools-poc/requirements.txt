@@ -1,0 +1,38 @@
+Drools Discount Rule Engine POC - Requirements
+================================================
+Note: This is a Java/Maven project. Dependencies are managed by pom.xml,
+not pip. This file documents prerequisites for humans setting up the project.
+
+SYSTEM REQUIREMENTS
+--------------------
+- JDK 17 or higher (project compiled with JDK 17)
+- Apache Maven 3.9.x (a portable copy is bundled at ../tools/apache-maven-3.9.9
+  if Maven is not installed system-wide)
+- Internet access on first build (Maven downloads dependencies from Maven Central)
+
+JAVA DEPENDENCIES (declared in pom.xml, resolved automatically by Maven)
+--------------------------------------------------------------------------
+org.drools:drools-compiler:9.44.0.Final   - the Drools rule engine (compiles/runs .drl files)
+org.drools:drools-mvel:9.44.0.Final       - MVEL expression language used inside rule conditions
+org.slf4j:slf4j-simple:2.0.13             - logging backend for Drools' internal logging
+org.junit.jupiter:junit-jupiter:5.10.2    - test framework (test scope only)
+
+BUILD PLUGINS (declared in pom.xml)
+-------------------------------------
+org.codehaus.mojo:exec-maven-plugin:3.2.0     - runs main classes via `mvn exec:java`
+org.apache.maven.plugins:maven-surefire-plugin:3.2.5  - runs JUnit tests via `mvn test`
+
+NOT REQUIRED
+-------------
+- No database, no external services
+- No Spring Boot - the web UI uses only the JDK's built-in HttpServer
+  (com.sun.net.httpserver), so no extra web framework dependency is needed
+- No Python / pip / virtualenv involved anywhere in this project
+
+HOW TO INSTALL / BUILD
+------------------------
+From the project root (drools-poc/):
+  mvn compile        # downloads dependencies and compiles
+  mvn test           # runs the automated rule tests
+  mvn exec:java -Dexec.mainClass=com.poc.drools.RuleEngineDemo   # CLI demo
+  mvn exec:java -Dexec.mainClass=com.poc.drools.WebServer        # web UI on localhost:8080
